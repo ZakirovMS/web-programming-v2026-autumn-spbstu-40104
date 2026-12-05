@@ -11,8 +11,5 @@ function rgbToHex(rgb) {
     throw new Error('Only from 0 to 255');
   }
 
-  return '#' + values.map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `#${values.map((x) => x.toString(16).padStart(2, '0')).join("")}`;
 }
-
-const rgb = process.argv[2];
-console.log(rgbToHex(rgb));
