@@ -6,7 +6,7 @@ body {
     justify-content: center;
     align-items: center;
     font-family: Arial, sans-serif;
-    background-color: #eeeeee;
+    background-color: #4a0060;
 }
 
 .dialog {
@@ -32,10 +32,11 @@ button {
 }
 
 #ok {
-    background-color: #455FF0;
-    color: rgb(234, 5, 255);
+    background-color: #ff0000;
+    color: rgb(102, 255, 0);
 }
 
 #cancel {
-    background-color: #cccccc;
+    background-color: #09ff00;
+    color: rgb(255, 0, 0);
 }
