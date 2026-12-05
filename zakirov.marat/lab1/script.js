@@ -1,4 +1,3 @@
-const dialog = document.getElementById('dialog');
 const result = document.getElementById('result');
 const buttons = document.getElementById('buttons');
 
