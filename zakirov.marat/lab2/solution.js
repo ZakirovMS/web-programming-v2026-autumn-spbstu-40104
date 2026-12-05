@@ -13,7 +13,7 @@ export function rgbToHex(rgb) {
     throw new Error("Only from 0 to 255");
   }
 
-  const hex = values.map((x) => x.toString(16).padStart(2, "0")).join("");
+  const hex = values.map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase();
 
   return `#${hex}`;
 }
