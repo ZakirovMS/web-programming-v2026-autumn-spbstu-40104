@@ -1,7 +1,26 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+    <meta charset="UTF-8">
+    <title>Окно подтверждения</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-</body>
 
+    <div class="dialog" id="dialog">
+        <h2>Подтверждение</h2>
+
+        <p>Вы действительно хотите удалить этот файл?</p>
+
+        <div id="buttons">
+            <button id="ok">OK</button>
+            <button id="cancel">Отмена</button>
+        </div>
+
+        <p id="result"></p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
