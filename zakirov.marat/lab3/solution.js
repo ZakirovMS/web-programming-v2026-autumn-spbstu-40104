@@ -1,14 +1,14 @@
 export function slidingWindowSums(arr, k) {
   if (!Array.isArray(arr)) {
-    throw new TypeError("First argument is array");
+    throw new TypeError('First argument is array');
   }
 
   if (!Number.isInteger(k) || k <= 0) {
-    throw new RangeError("Window size greater than zero");
+    throw new RangeError('Window size greater than zero');
   }
 
   if (!arr.every(Number.isFinite)) {
-    throw new TypeError("The array must contain finite numbers");
+    throw new TypeError('The array must contain finite numbers');
   }
 
   if (arr.length === 0 || k > arr.length) {
@@ -23,7 +23,7 @@ export function slidingWindowSums(arr, k) {
   }
 
   if (!Number.isFinite(sum)) {
-    throw new RangeError("Sum calculating overflow");
+    throw new RangeError('Sum calculating overflow');
   }
 
   result.push(sum);
@@ -32,7 +32,7 @@ export function slidingWindowSums(arr, k) {
     sum = sum - arr[i - k] + arr[i];
 
     if (!Number.isFinite(sum)) {
-      throw new RangeError("Sum calculating overflow");
+      throw new RangeError('Sum calculating overflow');
     }
 
     result.push(sum);
