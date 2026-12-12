@@ -1,6 +1,6 @@
 import {
   Channel,
-  groupChannelsBySubscribers,
+  groupChannelsBySubscriberCount,
   getUniqueSubscribers,
   getChannelsBySubscriber,
   groupSubscribersByChannels,
@@ -191,6 +191,12 @@ function createChannelActionButton(text, buttonClass, action, channelId) {
   button.className = `button ${buttonClass} channel-action-button`;
   button.dataset.action = action;
   button.dataset.channelId = String(channelId);
+
+  if (action === 'remove-channel') {
+    button.dataset.testid = 'delete-entity';
+  } else if (action === 'add-subscriber') {
+    button.dataset.testid = 'add-subscriber';
+  }
   button.textContent = text;
   button.disabled = isOperationInProgress;
 
@@ -201,20 +207,28 @@ function createChannelCard(channel) {
   const card = document.createElement('article');
 
   card.className = 'channel-card';
+  card.dataset.testid = 'entity-card';
+  card.dataset.entityId = String(channel.id);
   card.dataset.channelId = String(channel.id);
+
+  const channelTitle = createTextElement(
+    'h3',
+    'channel-card-title',
+    channel.name,
+  );
+  channelTitle.dataset.testid = 'entity-name';
 
   const header = document.createElement('div');
   header.className = 'channel-card-header';
 
-  header.append(
-    createTextElement('h3', 'channel-card-title', channel.name),
-
-    createTextElement(
-      'span',
-      'channel-subscriber-count',
-      `${channel.subscriberCount} ${getSubscriberCountLabel(channel.subscriberCount)}`,
-    ),
+  const countBadge = createTextElement(
+    'span',
+    'channel-subscriber-count',
+    `${channel.subscriberCount} ${getSubscriberCountLabel(channel.subscriberCount)}`,
   );
+  countBadge.dataset.testid = 'entity-count';
+
+  header.append(channelTitle, countBadge);
 
   const subscribersTitle = createTextElement(
     'p',
@@ -224,6 +238,7 @@ function createChannelCard(channel) {
 
   const subscribersList = document.createElement('ul');
   subscribersList.className = 'channel-subscriber-list';
+  subscribersList.dataset.testid = 'subscriber-list';
 
   if (channel.subscribers.length === 0) {
     subscribersList.append(
@@ -313,7 +328,7 @@ function renderAnalytics() {
 
   groupedChannelsElement.replaceChildren();
 
-  const channelGroups = groupChannelsBySubscribers(channels);
+  const channelGroups = groupChannelsBySubscriberCount(channels);
 
   const sortedGroups = Object.entries(channelGroups).sort(
     (first, second) => Number(first[0]) - Number(second[0]),
@@ -533,6 +548,15 @@ function findChannelById(channelId) {
   return channels.find((channel) => String(channel.id) === String(channelId));
 }
 
+function getNextChannelId() {
+  return (
+    channels.reduce(
+      (maxId, channel) => Math.max(maxId, Number(channel.id) || 0),
+      0,
+    ) + 1
+  );
+}
+
 async function handleCreateChannel(event) {
   event.preventDefault();
 
@@ -540,13 +564,34 @@ async function handleCreateChannel(event) {
     return;
   }
 
+  const channelIdInput = document.getElementById('channel-id');
   const channelNameInput = document.getElementById('channel-name');
-
   const channelName = channelNameInput.value.trim();
+  const rawChannelId = channelIdInput.value.trim();
+  const channelId = Number(rawChannelId);
+
+  if (
+    rawChannelId === '' ||
+    !Number.isFinite(channelId) ||
+    !Number.isInteger(channelId)
+  ) {
+    channelIdInput.setCustomValidity('Введите числовой идентификатор канала.');
+    channelIdInput.reportValidity();
+    return;
+  }
+
+  if (channels.some((channel) => channel.id === channelId)) {
+    channelIdInput.setCustomValidity(
+      'Канал с таким идентификатором уже существует.',
+    );
+    channelIdInput.reportValidity();
+    return;
+  }
+
+  channelIdInput.setCustomValidity('');
 
   if (channelName === '') {
     channelNameInput.setCustomValidity('Введите название канала.');
-
     channelNameInput.reportValidity();
     return;
   }
@@ -558,23 +603,18 @@ async function handleCreateChannel(event) {
 
   try {
     const newChannel = await asyncOperation(() => {
-      const nextId =
-        channels.reduce((maxId, channel) => Math.max(maxId, channel.id), 0) + 1;
-
-      const channel = new Channel(nextId, channelName);
-
+      const channel = new Channel(channelId, channelName);
       channels.push(channel);
-
       return channel;
     });
 
     const saved = saveChannelsToStorage();
 
     channelNameInput.value = '';
-
-    renderChannels();
+    channelIdInput.value = String(getNextChannelId());
 
     setOperationInProgress(false);
+    renderChannels();
 
     setOperationStatus(
       saved
@@ -634,10 +674,6 @@ async function handleChannelListClick(event) {
     return;
   }
 
-  if (!window.confirm(`Удалить канал «${channel.name}»?`)) {
-    return;
-  }
-
   setOperationInProgress(true);
 
   setOperationStatus(`Удаление канала «${channel.name}»...`, 'pending');
@@ -657,9 +693,8 @@ async function handleChannelListClick(event) {
 
     const saved = removed ? saveChannelsToStorage() : true;
 
-    renderChannels();
-
     setOperationInProgress(false);
+    renderChannels();
 
     if (!removed) {
       setOperationStatus('Канал уже был удалён.', 'info');
@@ -736,9 +771,8 @@ async function handleAddSubscriber(event) {
 
     subscriberNameInput.value = '';
 
-    renderChannels();
-
     setOperationInProgress(false);
+    renderChannels();
 
     setOperationStatus(
       saved
@@ -811,9 +845,8 @@ async function handleRemoveSubscriber() {
 
     subscriberNameInput.value = '';
 
-    renderChannels();
-
     setOperationInProgress(false);
+    renderChannels();
 
     setOperationStatus(
       saved
@@ -838,6 +871,8 @@ function initializeChannelManagement() {
 
   const channelNameInput = document.getElementById('channel-name');
 
+  const channelIdInput = document.getElementById('channel-id');
+
   const subscriberForm = document.getElementById('subscriber-form');
 
   const subscriberNameInput = document.getElementById('subscriber-name');
@@ -850,6 +885,7 @@ function initializeChannelManagement() {
 
   if (
     !createChannelForm ||
+    !channelIdInput ||
     !channelNameInput ||
     !subscriberForm ||
     !subscriberNameInput ||
@@ -863,8 +899,13 @@ function initializeChannelManagement() {
     return;
   }
 
+  if (channelIdInput.value === '') {
+    channelIdInput.value = String(getNextChannelId());
+  }
+
   createChannelForm.addEventListener('submit', handleCreateChannel);
 
+  subscriberForm.dataset.testid = 'subscriber-form';
   subscriberForm.addEventListener('submit', handleAddSubscriber);
 
   removeSubscriberButton.addEventListener('click', handleRemoveSubscriber);
@@ -873,6 +914,10 @@ function initializeChannelManagement() {
 
   channelNameInput.addEventListener('input', () => {
     channelNameInput.setCustomValidity('');
+  });
+
+  channelIdInput.addEventListener('input', () => {
+    channelIdInput.setCustomValidity('');
   });
 
   subscriberNameInput.addEventListener('input', () => {

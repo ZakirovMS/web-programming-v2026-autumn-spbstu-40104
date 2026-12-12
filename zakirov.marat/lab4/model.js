@@ -61,8 +61,8 @@ export class Channel {
   }
 }
 
-export function groupChannelsBySubscribers(channels) {
-  const groups = Object.create(null);
+export function groupChannelsBySubscriberCount(channels) {
+  const groups = {};
 
   for (const channel of channels) {
     const count = channel.subscriberCount;
@@ -76,6 +76,9 @@ export function groupChannelsBySubscribers(channels) {
 
   return groups;
 }
+
+// Обратная совместимость со старым именем функции.
+export const groupChannelsBySubscribers = groupChannelsBySubscriberCount;
 
 export function getUniqueSubscribers(channels) {
   const subscribers = new Set();
@@ -100,7 +103,7 @@ export function getChannelsBySubscriber(channels, subscriberName) {
 }
 
 export function groupSubscribersByChannels(channels) {
-  const groups = Object.create(null);
+  const groups = {};
 
   for (const channel of channels) {
     for (const subscriber of channel.subscribers) {

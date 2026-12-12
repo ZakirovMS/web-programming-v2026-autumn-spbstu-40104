@@ -62,7 +62,11 @@
               <span class="count-badge" id="channels-badge">0 каналов</span>
             </div>
 
-            <div class="channels-grid" id="channels-container">
+            <div
+              class="channels-grid"
+              id="channels-container"
+              data-testid="entity-list"
+            >
               <div class="empty-state" id="empty-state">
                 <div class="empty-state-icon" aria-hidden="true">▤</div>
                 <h3>Пока нет каналов</h3>
@@ -87,12 +91,21 @@
                 <span class="heading-icon" aria-hidden="true">＋</span>
               </div>
 
-              <form id="create-channel-form">
+              <form id="create-channel-form" data-testid="entity-form">
+                <label for="channel-id">Номер канала</label>
+                <input
+                  type="number"
+                  id="channel-id"
+                  name="id"
+                  min="1"
+                  step="1"
+                  required
+                />
                 <label for="channel-name">Название канала</label>
                 <input
                   type="text"
                   id="channel-name"
-                  name="channelName"
+                  name="name"
                   placeholder="Например, Новости"
                   maxlength="60"
                   autocomplete="off"
@@ -120,7 +133,7 @@
                 <span class="heading-icon" aria-hidden="true">♧</span>
               </div>
 
-              <form id="subscriber-form">
+              <form id="subscriber-form" data-testid="subscriber-form">
                 <label for="subscriber-channel">Канал</label>
                 <select id="subscriber-channel" name="channelId" disabled>
                   <option value="">Сначала создайте канал</option>
@@ -225,6 +238,6 @@
         <p>Управление каналами</p>
       </footer>
     </div>
-    <script src="solution.js" defer></script>
+    <script type="module" src="./main.js"></script>
   </body>
 </html>

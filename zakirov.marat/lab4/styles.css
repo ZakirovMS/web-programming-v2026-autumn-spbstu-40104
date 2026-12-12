@@ -1,7 +1,8 @@
 :root {
   color-scheme: light;
+
   --page-background: #f4f6fb;
-  --surface: #ffffff;
+  --surface: #fff;
   --surface-muted: #f8f9fc;
   --text-main: #202638;
   --text-muted: #71798c;
@@ -12,7 +13,7 @@
   --danger: #c34f5d;
   --danger-hover: #a83e4b;
   --danger-soft: #fff1f2;
-  --shadow: 0 10px 30px rgb(34 45 75 / 5%);
+  --shadow: 0 10px 30px rgb(34 45 75 / 0.05);
   --radius-large: 18px;
   --radius-medium: 12px;
 }
@@ -256,7 +257,7 @@ select {
   border: 1px solid var(--border);
   border-radius: 9px;
   outline: none;
-  background: #ffffff;
+  background: #fff;
   color: var(--text-main);
   transition:
     border-color 0.2s,
@@ -270,7 +271,7 @@ input::placeholder {
 input:focus,
 select:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgb(82 103 216 / 12%);
+  box-shadow: 0 0 0 3px rgb(82 103 216 / 0.12);
 }
 
 select:disabled {
@@ -295,13 +296,9 @@ select:disabled {
     transform 0.2s;
 }
 
-.button:active {
-  transform: translateY(1px);
-}
-
 .button-primary {
   background: var(--primary);
-  color: #ffffff;
+  color: #fff;
 }
 
 .button-primary:hover {
@@ -323,6 +320,10 @@ select:disabled {
 form > .button {
   width: 100%;
   margin-top: 7px;
+}
+
+.button:active {
+  transform: translateY(1px);
 }
 
 .button-stack {
@@ -372,7 +373,7 @@ form > .button {
   margin-bottom: 0;
 }
 
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .content-layout {
     grid-template-columns: minmax(0, 1fr) minmax(260px, 0.8fr);
   }
@@ -386,7 +387,7 @@ form > .button {
   }
 }
 
-@media (max-width: 680px) {
+@media (width <= 680px) {
   .app {
     width: min(100% - 28px, 520px);
   }
