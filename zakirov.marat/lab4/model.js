@@ -1,15 +1,28 @@
+export function createId(channels = []) {
+  return (
+    channels.reduce(
+      (maxId, channel) => Math.max(maxId, Number(channel.id) || 0),
+      0,
+    ) + 1
+  );
+}
+
 export class Channel {
   constructor(id, name, subscribers = []) {
-    if (!Number.isFinite(id)) {
-      throw new TypeError('Идентификатор канала должен быть числом.');
+    if (typeof id !== 'number' || !Number.isFinite(id)) {
+      throw new TypeError(
+        'Идентификатор канала должен быть числом.',
+      );
     }
-
     if (typeof name !== 'string' || name.trim() === '') {
-      throw new TypeError('Название канала не должно быть пустым.');
+      throw new TypeError(
+        'Название канала не должно быть пустым.',
+      );
     }
-
     if (!Array.isArray(subscribers)) {
-      throw new TypeError('Подписчики должны быть переданы в виде массива.');
+      throw new TypeError(
+        'Подписчики должны быть переданы в виде массива.',
+      );
     }
 
     this.id = id;
@@ -18,9 +31,10 @@ export class Channel {
 
     for (const subscriber of subscribers) {
       if (typeof subscriber !== 'string' || subscriber.trim() === '') {
-        throw new TypeError('Имя подписчика должно быть непустой строкой.');
+        throw new TypeError(
+          'Имя подписчика должно быть непустой строкой.',
+        );
       }
-
       this.addSubscriber(subscriber);
     }
   }
@@ -30,13 +44,12 @@ export class Channel {
       return false;
     }
 
-    const subscriberName = name.trim();
-
-    if (this.subscribers.includes(subscriberName)) {
+    const subscriber = name.trim();
+    if (this.subscribers.includes(subscriber)) {
       return false;
     }
 
-    this.subscribers.push(subscriberName);
+    this.subscribers.push(subscriber);
     return true;
   }
 
@@ -45,40 +58,42 @@ export class Channel {
       return false;
     }
 
-    const subscriberIndex = this.subscribers.indexOf(name.trim());
-
-    if (subscriberIndex === -1) {
+    const index = this.subscribers.indexOf(name.trim());
+    if (index === -1) {
       return false;
     }
 
-    this.subscribers.splice(subscriberIndex, 1);
+    this.subscribers.splice(index, 1);
     return true;
   }
 
-  // Возвращает количество подписчиков.
   get subscriberCount() {
     return this.subscribers.length;
   }
 }
 
-export function groupChannelsBySubscriberCount(channels) {
-  const groups = {};
-
-  for (const channel of channels) {
-    const count = channel.subscriberCount;
-
-    if (!groups[count]) {
-      groups[count] = [];
-    }
-
-    groups[count].push(channel);
-  }
-
-  return groups;
+function copyChannel(channel) {
+  return {
+    id: channel.id,
+    name: channel.name,
+    subscribers: [...channel.subscribers],
+    subscriberCount: channel.subscriberCount ?? channel.subscribers.length,
+  };
 }
 
-// Обратная совместимость со старым именем функции.
-export const groupChannelsBySubscribers = groupChannelsBySubscriberCount;
+export function groupChannelsBySubscriberCount(channels) {
+  const countMap = new Map();
+
+  for (const channel of channels) {
+    const count = channel.subscriberCount ?? channel.subscribers.length;
+    if (!countMap.has(count)) {
+      countMap.set(count, []);
+    }
+    countMap.get(count).push(copyChannel(channel));
+  }
+
+  return countMap;
+}
 
 export function getUniqueSubscribers(channels) {
   const subscribers = new Set();
@@ -97,28 +112,31 @@ export function findChannelsBySubscriber(channels, subscriberName) {
     return [];
   }
 
+  const result = [];
   const name = subscriberName.trim();
 
-  return channels.filter((channel) => channel.subscribers.includes(name));
-}
-
-// Сохраняем прежнее имя для совместимости с существующим кодом.
-export const getChannelsBySubscriber = findChannelsBySubscriber;
-
-export function groupSubscribersByChannels(channels) {
-  const groups = {};
-
   for (const channel of channels) {
-    for (const subscriber of channel.subscribers) {
-      if (!groups[subscriber]) {
-        groups[subscriber] = [];
-      }
-
-      groups[subscriber].push(channel);
+    if (channel.subscribers.includes(name)) {
+      result.push(copyChannel(channel));
     }
   }
 
-  return groups;
+  return result;
+}
+
+export function groupSubscribersByChannels(channels) {
+  const subscriberMap = new Map();
+
+  for (const channel of channels) {
+    for (const subscriber of channel.subscribers) {
+      if (!subscriberMap.has(subscriber)) {
+        subscriberMap.set(subscriber, []);
+      }
+      subscriberMap.get(subscriber).push(copyChannel(channel));
+    }
+  }
+
+  return subscriberMap;
 }
 
 export function getMostPopularChannels(channels) {
@@ -126,13 +144,21 @@ export function getMostPopularChannels(channels) {
     return [];
   }
 
-  let maxCount = channels[0].subscriberCount;
-
+  let maxCount = 0;
   for (const channel of channels) {
-    if (channel.subscriberCount > maxCount) {
-      maxCount = channel.subscriberCount;
-    }
+    const count = channel.subscriberCount ?? channel.subscribers.length;
+    maxCount = Math.max(maxCount, count);
   }
 
-  return channels.filter((channel) => channel.subscriberCount === maxCount);
+  return channels
+    .filter(
+      (channel) =>
+        (channel.subscriberCount ?? channel.subscribers.length) === maxCount,
+    )
+    .map(copyChannel);
 }
+
+// Старые имена оставлены для совместимости.
+// Новые тесты используют полные названия функций.
+export const groupChannelsBySubscribers = groupChannelsBySubscriberCount;
+export const getChannelsBySubscriber = findChannelsBySubscriber;
