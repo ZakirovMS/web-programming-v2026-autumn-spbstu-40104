@@ -116,28 +116,8 @@ export function findChannelsBySubscriber(channels, subscriberName) {
   return result;
 }
 
-export function groupSubscribersByChannel(channels) {
-  const subscriberMap = new Map();
-
-  for (const channel of channels) {
-    for (const subscriber of channel.subscribers) {
-      if (!subscriberMap.has(subscriber)) {
-        subscriberMap.set(subscriber, []);
-      }
-      subscriberMap.get(subscriber).push(copyChannel(channel));
-    }
-  }
-
-  return subscriberMap;
-}
-
-// Совместимость с предыдущим множественным именем.
-export function groupSubscribersByChannels(channels) {
-  return groupSubscribersByChannel(channels);
-}
-
-export function getMostPopularChannels(channels) {
-  if (channels.length === 0) {
+export function findLargestChannels(channels) {
+  if (!Array.isArray(channels) || channels.length === 0) {
     return [];
   }
 
@@ -155,7 +135,24 @@ export function getMostPopularChannels(channels) {
     .map(copyChannel);
 }
 
-// Старые имена оставлены для совместимости.
-// Новые тесты используют полные названия функций.
+export function groupSubscribersByChannel(channels) {
+  const subscriberMap = new Map();
+
+  for (const channel of channels) {
+    for (const subscriber of channel.subscribers) {
+      if (!subscriberMap.has(subscriber)) {
+        subscriberMap.set(subscriber, []);
+      }
+      subscriberMap.get(subscriber).push(copyChannel(channel));
+    }
+  }
+
+  return subscriberMap;
+}
+
+export function groupSubscribersByChannels(channels) {
+  return groupSubscribersByChannel(channels);
+}
+
 export const groupChannelsBySubscribers = groupChannelsBySubscriberCount;
 export const getChannelsBySubscriber = findChannelsBySubscriber;

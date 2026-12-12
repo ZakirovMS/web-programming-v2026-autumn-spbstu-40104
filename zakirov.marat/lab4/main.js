@@ -4,8 +4,8 @@ import {
   groupChannelsBySubscriberCount,
   getUniqueSubscribers,
   findChannelsBySubscriber,
+  findLargestChannels,
   groupSubscribersByChannels,
-  getMostPopularChannels,
 } from './model.js';
 
 const STORAGE_KEY = 'channel-manager.channels.v1';
@@ -272,7 +272,7 @@ function renderAnalytics() {
   }
 
   popular.replaceChildren();
-  const top = getMostPopularChannels(channels);
+  const top = findLargestChannels(channels);
   if (top.length === 0) {
     showEmpty(popular, 'Пока нет каналов.');
   } else {
