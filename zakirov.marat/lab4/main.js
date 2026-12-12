@@ -3,7 +3,7 @@ import {
   groupChannelsBySubscriberCount,
   getUniqueSubscribers,
   findChannelsBySubscriber,
-  groupSubscribersByChannels,
+  groupSubscribersByChannel,
   getMostPopularChannels,
 } from './model.js';
 
@@ -398,7 +398,7 @@ function renderAnalytics() {
 
   subscribersByChannelElement.replaceChildren();
 
-  const subscribersGroups = groupSubscribersByChannels(channels);
+  const subscribersGroups = groupSubscribersByChannel(channels);
 
   const sortedSubscribers = Object.entries(subscribersGroups).sort(
     (first, second) => first[0].localeCompare(second[0], 'ru'),
