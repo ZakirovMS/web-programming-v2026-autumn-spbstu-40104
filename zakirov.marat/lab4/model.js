@@ -92,7 +92,7 @@ export function getUniqueSubscribers(channels) {
   return Array.from(subscribers);
 }
 
-export function getChannelsBySubscriber(channels, subscriberName) {
+export function findChannelsBySubscriber(channels, subscriberName) {
   if (typeof subscriberName !== 'string' || subscriberName.trim() === '') {
     return [];
   }
@@ -101,6 +101,9 @@ export function getChannelsBySubscriber(channels, subscriberName) {
 
   return channels.filter((channel) => channel.subscribers.includes(name));
 }
+
+// Сохраняем прежнее имя для совместимости с существующим кодом.
+export const getChannelsBySubscriber = findChannelsBySubscriber;
 
 export function groupSubscribersByChannels(channels) {
   const groups = {};

@@ -2,7 +2,7 @@ import {
   Channel,
   groupChannelsBySubscriberCount,
   getUniqueSubscribers,
-  getChannelsBySubscriber,
+  findChannelsBySubscriber,
   groupSubscribersByChannels,
   getMostPopularChannels,
 } from './model.js';
@@ -381,7 +381,7 @@ function renderAnalytics() {
       'Введите имя подписчика, чтобы найти его каналы.',
     );
   } else {
-    const foundChannels = getChannelsBySubscriber(channels, searchName);
+    const foundChannels = findChannelsBySubscriber(channels, searchName);
 
     if (foundChannels.length === 0) {
       showAnalyticsMessage(
