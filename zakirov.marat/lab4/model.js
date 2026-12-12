@@ -10,19 +10,13 @@ export function createId(channels = []) {
 export class Channel {
   constructor(id, name, subscribers = []) {
     if (typeof id !== 'number' || !Number.isFinite(id)) {
-      throw new TypeError(
-        'Идентификатор канала должен быть числом.',
-      );
+      throw new TypeError('Идентификатор канала должен быть числом.');
     }
     if (typeof name !== 'string' || name.trim() === '') {
-      throw new TypeError(
-        'Название канала не должно быть пустым.',
-      );
+      throw new TypeError('Название канала не должно быть пустым.');
     }
     if (!Array.isArray(subscribers)) {
-      throw new TypeError(
-        'Подписчики должны быть переданы в виде массива.',
-      );
+      throw new TypeError('Подписчики должны быть переданы в виде массива.');
     }
 
     this.id = id;
@@ -31,9 +25,7 @@ export class Channel {
 
     for (const subscriber of subscribers) {
       if (typeof subscriber !== 'string' || subscriber.trim() === '') {
-        throw new TypeError(
-          'Имя подписчика должно быть непустой строкой.',
-        );
+        throw new TypeError('Имя подписчика должно быть непустой строкой.');
       }
       this.addSubscriber(subscriber);
     }
@@ -124,7 +116,7 @@ export function findChannelsBySubscriber(channels, subscriberName) {
   return result;
 }
 
-export function groupSubscribersByChannels(channels) {
+export function groupSubscribersByChannel(channels) {
   const subscriberMap = new Map();
 
   for (const channel of channels) {
@@ -137,6 +129,11 @@ export function groupSubscribersByChannels(channels) {
   }
 
   return subscriberMap;
+}
+
+// Совместимость с предыдущим множественным именем.
+export function groupSubscribersByChannels(channels) {
+  return groupSubscribersByChannel(channels);
 }
 
 export function getMostPopularChannels(channels) {

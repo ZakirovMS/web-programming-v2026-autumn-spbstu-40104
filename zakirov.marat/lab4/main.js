@@ -25,10 +25,7 @@ function save() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     return true;
   } catch (error) {
-    console.error(
-      'Не удалось сохранить состояние:',
-      error,
-    );
+    console.error('Не удалось сохранить состояние:', error);
     return false;
   }
 }
@@ -36,28 +33,24 @@ function save() {
 function load() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return {channels: [], error: null};
+    if (!saved) {
+      return {channels: [], error: null};
+    }
 
     const parsed = JSON.parse(saved);
     const records = Array.isArray(parsed) ? parsed : parsed.channels;
     if (!Array.isArray(records)) {
-      throw new TypeError(
-        'Сохранённые данные имеют неверный формат.',
-      );
+      throw new TypeError('Сохранённые данные имеют неверный формат.');
     }
 
     const ids = new Set();
     const restored = records.map((item) => {
       if (!item || typeof item !== 'object' || Array.isArray(item)) {
-        throw new TypeError(
-          'Обнаружена некорректная запись канала.',
-        );
+        throw new TypeError('Обнаружена некорректная запись канала.');
       }
       const id = Number(item.id);
       if (ids.has(id)) {
-        throw new TypeError(
-          `Повторяющийся идентификатор канала: ${id}.`,
-        );
+        throw new TypeError(`Повторяющийся идентификатор канала: ${id}.`);
       }
       const channel = new Channel(id, item.name, item.subscribers);
       ids.add(channel.id);
@@ -65,10 +58,7 @@ function load() {
     });
     return {channels: restored, error: null};
   } catch (error) {
-    console.error(
-      'Не удалось загрузить сохранённые каналы:',
-      error,
-    );
+    console.error('Не удалось загрузить сохранённые каналы:', error);
     return {channels: [], error};
   }
 }
@@ -105,7 +95,9 @@ function setBusy(value) {
 
 function setStatus(message, type = 'info') {
   const element = document.getElementById('operation-status');
-  if (!element) return;
+  if (!element) {
+    return;
+  }
   element.textContent = message;
   element.dataset.type = type;
   element.hidden = message === '';
@@ -114,9 +106,15 @@ function setStatus(message, type = 'info') {
 function plural(count, one, few, many) {
   const lastTwo = count % 100;
   const last = count % 10;
-  if (lastTwo >= 11 && lastTwo <= 14) return many;
-  if (last === 1) return one;
-  if (last >= 2 && last <= 4) return few;
+  if (lastTwo >= 11 && lastTwo <= 14) {
+    return many;
+  }
+  if (last === 1) {
+    return one;
+  }
+  if (last >= 2 && last <= 4) {
+    return few;
+  }
   return many;
 }
 
@@ -166,21 +164,11 @@ function renderChannel(channel) {
   const header = el('div', 'channel-card-header');
   header.append(title, count);
 
-  const subscribersTitle = el(
-    'p',
-    'channel-subscribers-title',
-    'Подписчики',
-  );
+  const subscribersTitle = el('p', 'channel-subscribers-title', 'Подписчики');
   const list = el('ul', 'channel-subscriber-list');
   list.dataset.testid = 'subscriber-list';
   if (channel.subscriberCount === 0) {
-    list.append(
-      el(
-        'li',
-        'channel-no-subscribers',
-        'Пока нет подписчиков',
-      ),
-    );
+    list.append(el('li', 'channel-no-subscribers', 'Пока нет подписчиков'));
   } else {
     channel.subscribers.forEach((name) => {
       list.append(el('li', 'channel-subscriber-item', name));
@@ -189,11 +177,7 @@ function renderChannel(channel) {
 
   const actions = el('div', 'channel-card-actions');
   actions.append(
-    actionButton(
-      'Добавить подписчика',
-      'add-subscriber',
-      channel.id,
-    ),
+    actionButton('Добавить подписчика', 'add-subscriber', channel.id),
     actionButton('Удалить канал', 'remove-channel', channel.id),
   );
   card.append(header, subscribersTitle, list, actions);
@@ -219,7 +203,9 @@ function renderAnalytics() {
   const bySubscriber = document.getElementById('subscribers-by-channel-result');
   const popular = document.getElementById('most-popular-channels-result');
   const search = document.getElementById('analytics-subscriber-name');
-  if (!grouped || !unique || !found || !bySubscriber || !popular) return;
+  if (!grouped || !unique || !found || !bySubscriber || !popular) {
+    return;
+  }
 
   grouped.replaceChildren();
   const countGroups = Array.from(
@@ -234,39 +220,38 @@ function renderAnalytics() {
         el(
           'strong',
           'analytics-group-title',
-          `${count} ${plural(
-            count,
-            'подписчик',
-            'подписчика',
-            'подписчиков',
-          )}`,
+          `${count} ${plural(count, 'подписчик', 'подписчика', 'подписчиков')}`,
         ),
       );
-      appendList(block, group.map((channel) => channel.name));
+      appendList(
+        block,
+        group.map((channel) => channel.name),
+      );
       grouped.append(block);
     });
   }
 
   unique.replaceChildren();
   const uniqueNames = getUniqueSubscribers(channels);
-  if (uniqueNames.length) appendList(unique, uniqueNames);
-  else showEmpty(unique, 'Подписчиков пока нет.');
+  if (uniqueNames.length) {
+    appendList(unique, uniqueNames);
+  } else {
+    showEmpty(unique, 'Подписчиков пока нет.');
+  }
 
   found.replaceChildren();
   const searchName = search ? search.value.trim() : '';
   if (!searchName) {
-    showEmpty(
-      found,
-      'Введите имя подписчика, чтобы найти его каналы.',
-    );
+    showEmpty(found, 'Введите имя подписчика, чтобы найти его каналы.');
   } else {
     const result = findChannelsBySubscriber(channels, searchName);
-    if (result.length) appendList(found, result.map((channel) => channel.name));
-    else {
-      showEmpty(
+    if (result.length) {
+      appendList(
         found,
-        `У подписчика «${searchName}» пока нет каналов.`,
+        result.map((channel) => channel.name),
       );
+    } else {
+      showEmpty(found, `У подписчика «${searchName}» пока нет каналов.`);
     }
   }
 
@@ -304,14 +289,19 @@ function renderAnalytics() {
         )}`,
       ),
     );
-    appendList(popular, top.map((channel) => channel.name));
+    appendList(
+      popular,
+      top.map((channel) => channel.name),
+    );
   }
 }
 
 function renderChannels() {
   const list = document.querySelector('[data-testid="entity-list"]');
   const select = document.getElementById('subscriber-channel');
-  if (!list) return;
+  if (!list) {
+    return;
+  }
   const selectedId = select ? select.value : '';
   list.replaceChildren();
 
@@ -322,11 +312,7 @@ function renderChannels() {
     empty.append(
       icon,
       el('h3', '', 'Пока нет каналов'),
-      el(
-        'p',
-        '',
-        'Создайте первый канал с помощью формы справа.',
-      ),
+      el('p', '', 'Создайте первый канал с помощью формы справа.'),
     );
     list.append(empty);
   } else {
@@ -341,11 +327,15 @@ function renderChannels() {
   const subscriberCount = document.getElementById('subscriber-count');
   const subscriptionCount = document.getElementById('subscription-count');
   const badge = document.getElementById('channels-badge');
-  if (channelCount) channelCount.textContent = channels.length;
+  if (channelCount) {
+    channelCount.textContent = channels.length;
+  }
   if (subscriberCount) {
     subscriberCount.textContent = getUniqueSubscribers(channels).length;
   }
-  if (subscriptionCount) subscriptionCount.textContent = total;
+  if (subscriptionCount) {
+    subscriptionCount.textContent = total;
+  }
   if (badge) {
     badge.textContent = `${channels.length} ${plural(
       channels.length,
@@ -358,11 +348,7 @@ function renderChannels() {
   if (select) {
     select.replaceChildren();
     if (channels.length === 0) {
-      const option = el(
-        'option',
-        '',
-        'Сначала создайте канал',
-      );
+      const option = el('option', '', 'Сначала создайте канал');
       option.value = '';
       select.append(option);
       select.disabled = true;
@@ -393,7 +379,9 @@ function findChannel(id) {
 
 async function handleCreateChannel(event) {
   event.preventDefault();
-  if (isBusy) return;
+  if (isBusy) {
+    return;
+  }
 
   const form = event.currentTarget;
   const data = new FormData(form);
@@ -406,23 +394,17 @@ async function handleCreateChannel(event) {
   nameInput.setCustomValidity('');
 
   if (!rawId || !Number.isSafeInteger(id) || id < 1) {
-    idInput.setCustomValidity(
-      'Введите положительный целый номер канала.',
-    );
+    idInput.setCustomValidity('Введите положительный целый номер канала.');
     idInput.reportValidity();
     return;
   }
   if (channels.some((channel) => channel.id === id)) {
-    idInput.setCustomValidity(
-      'Канал с таким номером уже существует.',
-    );
+    idInput.setCustomValidity('Канал с таким номером уже существует.');
     idInput.reportValidity();
     return;
   }
   if (!name) {
-    nameInput.setCustomValidity(
-      'Введите название канала.',
-    );
+    nameInput.setCustomValidity('Введите название канала.');
     nameInput.reportValidity();
     return;
   }
@@ -445,16 +427,15 @@ async function handleCreateChannel(event) {
     );
     nameInput.focus();
   } catch (error) {
-    setStatus(
-      `Не удалось создать канал: ${error.message}`,
-      'error',
-    );
+    setStatus(`Не удалось создать канал: ${error.message}`, 'error');
   }
 }
 
 async function handleAddSubscriber(event) {
   event.preventDefault();
-  if (isBusy) return;
+  if (isBusy) {
+    return;
+  }
 
   const data = new FormData(event.currentTarget);
   const channel = findChannel(data.get('channelId'));
@@ -472,19 +453,13 @@ async function handleAddSubscriber(event) {
   }
 
   setBusy(true);
-  setStatus(
-    `Добавление подписчика «${name}»...`,
-    'pending',
-  );
+  setStatus(`Добавление подписчика «${name}»...`, 'pending');
   try {
     const {result: added, saved} = await asyncOp(() =>
       channel.addSubscriber(name),
     );
     if (!added) {
-      setStatus(
-        `Подписчик «${name}» уже есть в этом канале.`,
-        'info',
-      );
+      setStatus(`Подписчик «${name}» уже есть в этом канале.`, 'info');
       return;
     }
     input.value = '';
@@ -496,15 +471,14 @@ async function handleAddSubscriber(event) {
     );
     input.focus();
   } catch (error) {
-    setStatus(
-      `Не удалось добавить подписчика: ${error.message}`,
-      'error',
-    );
+    setStatus(`Не удалось добавить подписчика: ${error.message}`, 'error');
   }
 }
 
 async function handleRemoveSubscriber() {
-  if (isBusy) return;
+  if (isBusy) {
+    return;
+  }
   const channel = findChannel(
     document.getElementById('subscriber-channel').value,
   );
@@ -528,10 +502,7 @@ async function handleRemoveSubscriber() {
       channel.removeSubscriber(name),
     );
     if (!removed) {
-      setStatus(
-        `Подписчик «${name}» не найден в этом канале.`,
-        'info',
-      );
+      setStatus(`Подписчик «${name}» не найден в этом канале.`, 'info');
       return;
     }
     input.value = '';
@@ -542,18 +513,19 @@ async function handleRemoveSubscriber() {
       saved ? 'success' : 'warning',
     );
   } catch (error) {
-    setStatus(
-      `Не удалось удалить подписчика: ${error.message}`,
-      'error',
-    );
+    setStatus(`Не удалось удалить подписчика: ${error.message}`, 'error');
   }
 }
 
 async function handleEntityClick(event) {
   const button = event.target.closest('button[data-action]');
-  if (!button || isBusy) return;
+  if (!button || isBusy) {
+    return;
+  }
   const channel = findChannel(button.dataset.channelId);
-  if (!channel) return;
+  if (!channel) {
+    return;
+  }
 
   if (button.dataset.action === 'add-subscriber') {
     document.getElementById('subscriber-channel').value = String(channel.id);
@@ -561,14 +533,18 @@ async function handleEntityClick(event) {
     setStatus(`Выбран канал «${channel.name}».`, 'info');
     return;
   }
-  if (button.dataset.action !== 'remove-channel') return;
+  if (button.dataset.action !== 'remove-channel') {
+    return;
+  }
 
   setBusy(true);
   setStatus(`Удаление канала «${channel.name}»...`, 'pending');
   try {
     const {result: removed, saved} = await asyncOp(() => {
       const index = channels.findIndex((item) => item.id === channel.id);
-      if (index === -1) return false;
+      if (index === -1) {
+        return false;
+      }
       channels.splice(index, 1);
       return true;
     });
@@ -580,16 +556,10 @@ async function handleEntityClick(event) {
         'success',
       );
     } else {
-      setStatus(
-        'Канал удалён, но не удалось сохранить изменения.',
-        'warning',
-      );
+      setStatus('Канал удалён, но не удалось сохранить изменения.', 'warning');
     }
   } catch (error) {
-    setStatus(
-      `Не удалось удалить канал: ${error.message}`,
-      'error',
-    );
+    setStatus(`Не удалось удалить канал: ${error.message}`, 'error');
   }
 }
 
@@ -611,9 +581,7 @@ function setup() {
     !nameInput ||
     !subscriberInput
   ) {
-    console.error(
-      'Не найдены необходимые элементы интерфейса.',
-    );
+    console.error('Не найдены необходимые элементы интерфейса.');
     return;
   }
 
@@ -625,7 +593,9 @@ function setup() {
   [idInput, nameInput, subscriberInput].forEach((input) => {
     input.addEventListener('input', () => input.setCustomValidity(''));
   });
-  if (searchInput) searchInput.addEventListener('input', renderAnalytics);
+  if (searchInput) {
+    searchInput.addEventListener('input', renderAnalytics);
+  }
 }
 
 function init() {
@@ -639,10 +609,7 @@ function init() {
       'warning',
     );
   } else if (channels.length) {
-    setStatus(
-      'Сохранённые каналы успешно восстановлены.',
-      'success',
-    );
+    setStatus('Сохранённые каналы успешно восстановлены.', 'success');
   }
 }
 
